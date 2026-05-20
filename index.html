@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UTM Parameter Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f0e;
+    --surface: #161918;
+    --surface-2: #1e2220;
+    --surface-3: #252927;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.16);
+    --accent: #a8f0c6;
+    --accent-dim: rgba(168, 240, 198, 0.12);
+    --accent-dim2: rgba(168, 240, 198, 0.06);
+    --text-primary: #e8ede9;
+    --text-secondary: #7a8c7e;
+    --text-tertiary: #4a5a4e;
+    --danger: #f08080;
+    --danger-bg: rgba(240, 128, 128, 0.08);
+    --mono: 'DM Mono', monospace;
+    --sans: 'Syne', sans-serif;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  html { font-size: 16px; }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 0;
+    line-height: 1.6;
+  }
+
+  /* Layout */
+  .page-wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 4rem 2rem 6rem;
+  }
+
+  /* Header */
+  header {
+    margin-bottom: 3rem;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+    opacity: 0.8;
+  }
+
+  h1 {
+    font-family: var(--sans);
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    font-family: var(--mono);
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 2rem;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Form grid */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 520px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .req { color: var(--accent); font-size: 14px; line-height: 1; }
+  .opt { font-weight: 400; color: var(--text-tertiary); font-size: 11px; }
+
+  input, select, textarea {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-primary);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 10px 13px;
+    width: 100%;
+    transition: border-color 0.15s, background 0.15s;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input::placeholder { color: var(--text-tertiary); }
+
+  input:hover, select:hover { border-color: var(--border-hover); }
+  input:focus, select:focus {
+    border-color: var(--accent);
+    background: var(--surface-2);
+    box-shadow: 0 0 0 3px rgba(168,240,198,0.08);
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a8c7e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+
+  select option { background: #1e2220; color: var(--text-primary); }
+  select optgroup { color: var(--text-tertiary); font-style: normal; font-size: 11px; }
+
+  .hint {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-tertiary);
+    line-height: 1.4;
+    min-height: 15px;
+    transition: color 0.2s;
+  }
+
+  .hint.active { color: #6ab87e; }
+
+  .field-err {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--danger);
+    min-height: 15px;
+  }
+
+  input.err, select.err {
+    border-color: var(--danger);
+  }
+
+  /* Output */
+  .output-panel {
+    margin-top: 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: opacity 0.2s;
+  }
+
+  .output-panel.hidden { display: none; }
+
+  .output-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .output-header-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+  }
+
+  .copy-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(168,240,198,0.2);
+    border-radius: 6px;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .copy-btn:hover { background: rgba(168,240,198,0.18); }
+  .copy-btn:active { transform: scale(0.97); }
+
+  .copy-btn svg { width: 13px; height: 13px; }
+
+  .output-url {
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--text-primary);
+    word-break: break-all;
+    line-height: 1.7;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .url-base { color: var(--text-secondary); }
+  .url-sep { color: var(--text-tertiary); }
+  .url-key { color: #7ec8a8; }
+  .url-eq { color: var(--text-tertiary); }
+  .url-val { color: var(--accent); }
+  .url-amp { color: var(--text-tertiary); }
+
+  /* Params table */
+  .params-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0;
+  }
+
+  .param-row-key, .param-row-val {
+    padding: 7px 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .param-row-key {
+    color: #7ec8a8;
+    background: var(--surface-2);
+    white-space: nowrap;
+  }
+
+  .param-row-val {
+    color: var(--text-primary);
+    background: var(--surface);
+    word-break: break-all;
+  }
+
+  .params-grid .param-row-key:last-of-type,
+  .params-grid .param-row-val:last-of-type {
+    border-bottom: none;
+  }
+
+  /* Validation */
+  .validation-bar {
+    display: none;
+    background: var(--danger-bg);
+    border: 1px solid rgba(240,128,128,0.2);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-top: 1.5rem;
+  }
+
+  .validation-bar.show { display: block; }
+
+  .val-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--danger);
+    line-height: 1.5;
+  }
+
+  .val-item + .val-item { margin-top: 4px; }
+
+  .val-item svg { width: 13px; height: 13px; flex-shrink: 0; margin-top: 2px; }
+
+  /* Reset */
+  .reset-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 1.5rem;
+    background: none;
+    border: none;
+    color: var(--text-tertiary);
+    font-family: var(--mono);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.15s;
+  }
+
+  .reset-btn:hover { color: var(--text-secondary); }
+  .reset-btn svg { width: 13px; height: 13px; }
+
+  /* Divider */
+  hr.field-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1.5rem 0;
+  }
+
+  /* Focus-visible ring */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Subtle animated accent line on header */
+  .header-line {
+    width: 40px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 2px;
+    margin-bottom: 20px;
+    opacity: 0.6;
+  }
+
+  /* Copied state */
+  .copied { color: var(--accent) !important; }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <header>
+    <div class="eyebrow">Marketing · Campaign Tracking</div>
+    <h1>UTM Parameter Generator</h1>
+    <p class="subtitle">Build compliant, consistent tracking URLs — every time.</p>
+    <div class="header-line" style="margin-top:16px;"></div>
+  </header>
+
+  <!-- Section 1: Destination -->
+  <div class="section">
+    <div class="section-label">01 — Destination</div>
+    <div class="field">
+      <label>Base URL <span class="req">*</span></label>
+      <input type="url" id="base-url" placeholder="https://yoursite.com/landing-page" oninput="build()">
+    </div>
+  </div>
+
+  <!-- Section 2: Channel -->
+  <div class="section">
+    <div class="section-label">02 — Channel</div>
+    <div class="grid-2">
+      <div class="field">
+        <label>utm_medium <span class="req">*</span></label>
+        <select id="utm_medium" onchange="build()">
+          <option value="">— select —</option>
+          <option value="(none)">(none — no UTMs)</option>
+          <option value="organic">organic</option>
+          <optgroup label="Paid Search">
+            <option>cpc</option><option>ppc</option><option>paidsearch</option><option>paid-search</option>
+          </optgroup>
+          <optgroup label="Social Organic">
+            <option>social</option><option>social-organic</option><option>organic-social</option>
+          </optgroup>
+          <optgroup label="Social Paid">
+            <option>paidsocial</option><option>paid-social</option><option>social-cpc</option>
+          </optgroup>
+          <optgroup label="Email">
+            <option>email</option><option>e-mail</option>
+          </optgroup>
+          <optgroup label="Affiliate">
+            <option>affiliate</option><option>affiliates</option>
+          </optgroup>
+          <option value="referral">referral</option>
+          <optgroup label="Display">
+            <option>display</option><option>banner</option><option>cpm</option><option>expandable</option><option>interstitial</option>
+          </optgroup>
+          <optgroup label="Video">
+            <option>video</option><option>video-organic</option><option>video-cpc</option><option>paid-video</option><option>video-paid</option>
+          </optgroup>
+          <option value="sms">sms</option>
+          <option value="audio">audio</option>
+          <optgroup label="Push">
+            <option>push</option><option>mobile-push</option>
+          </optgroup>
+          <option value="cross-network">cross-network</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>utm_source <span class="req">*</span></label>
+        <input type="text" id="utm_source" placeholder="e.g. google" oninput="lcEnforce(this); build()">
+        <div class="hint" id="source-hint"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Campaign -->
+  <div class="section">
+    <div class="section-label">03 — Campaign</div>
+    <div class="field">
+      <label>utm_campaign <span class="req">*</span></label>
+      <input type="text" id="utm_campaign" placeholder="yyyyqq_product_goal_geo — e.g. 2026q2_analytics_demo_na" oninput="lcEnforce(this); build()">
+      <div class="field-err" id="campaign-err"></div>
+      <div class="hint">Format: <code style="font-family:var(--mono); color:var(--accent); font-size:11px;">yyyyqq_product_goal_geo</code></div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <div class="field">
+        <label>utm_id <span class="opt">(optional)</span> — Salesforce Campaign ID</label>
+        <input type="text" id="utm_id" placeholder="15- or 18-character alphanumeric" maxlength="18" oninput="build()">
+        <div class="field-err" id="sfid-err"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 4: Creative -->
+  <div class="section">
+    <div class="section-label">04 — Creative &amp; Targeting</div>
+    <div class="grid-2">
+      <div class="field">
+        <label>utm_term <span class="opt">(optional)</span></label>
+        <input type="text" id="utm_term" oninput="lcEnforce(this); build()">
+        <div class="hint">Paid search: keyword or <code style="font-family:var(--mono); font-size:11px;">{keyword}</code>. Organic: topic tag.</div>
+      </div>
+      <div class="field">
+        <label>utm_content <span class="opt">(optional)</span></label>
+        <input type="text" id="utm_content" oninput="lcEnforce(this); build()">
+        <div class="hint">Creative variant ID, A/B arm, or ad copy label.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Validation -->
+  <div class="validation-bar" id="validation-bar"></div>
+
+  <!-- Output -->
+  <div class="output-panel hidden" id="output-panel">
+    <div class="output-header">
+      <span class="output-header-label">Generated URL</span>
+      <button class="copy-btn" onclick="copyUrl()" id="copy-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        <span id="copy-label">Copy URL</span>
+      </button>
+    </div>
+    <div class="output-url" id="output-url"></div>
+    <div class="params-grid" id="params-grid"></div>
+  </div>
+
+  <button class="reset-btn" onclick="reset()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+    Reset all fields
+  </button>
+
+</div>
+
+<script>
+const SOURCE_HINTS = {
+  cpc:'e.g. google, bing',ppc:'e.g. google, bing',paidsearch:'e.g. google, bing','paid-search':'e.g. google, bing',
+  social:'e.g. linkedin, twitter, facebook, instagram, tiktok','social-organic':'e.g. linkedin, facebook, instagram','organic-social':'e.g. linkedin, facebook, instagram',
+  paidsocial:'e.g. linkedin, facebook, instagram, tiktok','paid-social':'e.g. linkedin, facebook, instagram, tiktok','social-cpc':'e.g. linkedin, facebook, instagram',
+  email:'e.g. marketing-email, newsletter, mailchimp','e-mail':'e.g. marketing-email, newsletter, mailchimp',
+  affiliate:'e.g. partner-name',affiliates:'e.g. partner-name',
+  referral:'e.g. referring domain (example.com)',
+  display:'e.g. google-display, programmatic, vendor-name',banner:'e.g. google-display, programmatic',cpm:'e.g. google-display, programmatic',expandable:'e.g. programmatic, vendor-name',interstitial:'e.g. programmatic, vendor-name',
+  video:'e.g. youtube, vimeo','video-organic':'e.g. youtube, vimeo','video-cpc':'e.g. youtube, programmatic-video','paid-video':'e.g. youtube, programmatic-video','video-paid':'e.g. youtube, programmatic-video',
+  sms:'e.g. attentive, twilio, internal-sms',
+  audio:'e.g. spotify, pandora, podcast-name',
+  push:'e.g. internal-push, onesignal','mobile-push':'e.g. internal-push, onesignal',
+  'cross-network':'e.g. google (Performance Max), microsoft',
+  organic:'e.g. google, bing, duckduckgo',
+  '(none)':'No source needed when medium is (none)'
+};
+
+const CAMPAIGN_RE = /^\d{4}q[1-4]_[a-z0-9-]+_[a-z0-9-]+_[a-z0-9-]+$/;
+const SF_RE = /^[a-zA-Z0-9]{15}$|^[a-zA-Z0-9]{18}$/;
+
+function lcEnforce(el) {
+  const s = el.selectionStart, e = el.selectionEnd;
+  el.value = el.value.toLowerCase();
+  el.setSelectionRange(s, e);
+}
+
+function build() {
+  const base = document.getElementById('base-url').value.trim();
+  const medEl = document.getElementById('utm_medium');
+  const medium = medEl.value;
+  const source = document.getElementById('utm_source').value.trim();
+  const campaign = document.getElementById('utm_campaign').value.trim();
+  const term = document.getElementById('utm_term').value.trim();
+  const content = document.getElementById('utm_content').value.trim();
+  const utmId = document.getElementById('utm_id').value.trim();
+
+  // Source hint
+  const hintEl = document.getElementById('source-hint');
+  const hintText = SOURCE_HINTS[medium] || '';
+  hintEl.textContent = hintText;
+  hintEl.className = 'hint' + (hintText ? ' active' : '');
+
+  // Campaign validation
+  const campErr = document.getElementById('campaign-err');
+  const campInvalid = campaign && !CAMPAIGN_RE.test(campaign);
+  campErr.textContent = campInvalid ? 'Expected format: yyyyqq_product_goal_geo (e.g. 2026q2_analytics_demo_na)' : '';
+  document.getElementById('utm_campaign').classList.toggle('err', campInvalid);
+
+  // SF ID validation
+  const sfErr = document.getElementById('sfid-err');
+  const sfInvalid = utmId && !SF_RE.test(utmId);
+  sfErr.textContent = sfInvalid ? 'Must be exactly 15 or 18 alphanumeric characters' : '';
+  document.getElementById('utm_id').classList.toggle('err', sfInvalid);
+
+  // Required field errors
+  const errors = [];
+  if (!base) errors.push('Base URL is required');
+  if (!medium) errors.push('utm_medium is required');
+  if (!source && medium !== '(none)') errors.push('utm_source is required');
+  if (!campaign) errors.push('utm_campaign is required');
+  if (campInvalid) errors.push('utm_campaign format is invalid');
+  if (sfInvalid) errors.push('utm_id must be 15 or 18 alphanumeric characters');
+
+  const valBar = document.getElementById('validation-bar');
+  if (errors.length) {
+    valBar.innerHTML = errors.map(e =>
+      `<div class="val-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>${e}</div>`
+    ).join('');
+    valBar.classList.add('show');
+  } else {
+    valBar.classList.remove('show');
+  }
+
+  const panel = document.getElementById('output-panel');
+  if (errors.length) { panel.classList.add('hidden'); return; }
+
+  // Build URL
+  const params = new URLSearchParams();
+  if (medium !== '(none)') {
+    params.set('utm_source', source);
+    params.set('utm_medium', medium);
+    params.set('utm_campaign', campaign);
+    if (term) params.set('utm_term', term);
+    if (content) params.set('utm_content', content);
+    if (utmId) params.set('utm_id', utmId);
+  }
+
+  const sep = base.includes('?') ? '&' : '?';
+  const paramStr = params.toString();
+  const finalUrl = medium === '(none)' ? base : base + sep + paramStr;
+
+  // Render syntax-highlighted URL
+  const urlEl = document.getElementById('output-url');
+  if (medium === '(none)') {
+    urlEl.innerHTML = `<span class="url-base">${escHtml(base)}</span>`;
+  } else {
+    let html = `<span class="url-base">${escHtml(base)}</span><span class="url-sep">${sep}</span>`;
+    const pairs = [...params.entries()];
+    pairs.forEach(([k, v], i) => {
+      if (i > 0) html += `<span class="url-amp">&amp;</span>`;
+      html += `<span class="url-key">${escHtml(k)}</span><span class="url-eq">=</span><span class="url-val">${escHtml(encodeURIComponent(v))}</span>`;
+    });
+    urlEl.innerHTML = html;
+  }
+
+  // Params table
+  const grid = document.getElementById('params-grid');
+  const rows = medium !== '(none)' ? [
+    ['utm_source', source],
+    ['utm_medium', medium],
+    ['utm_campaign', campaign],
+    ...(term ? [['utm_term', term]] : []),
+    ...(content ? [['utm_content', content]] : []),
+    ...(utmId ? [['utm_id', utmId]] : []),
+  ] : [];
+
+  grid.innerHTML = rows.map(([k,v], i) => {
+    const last = i === rows.length - 1 ? ' style="border-bottom:none"' : '';
+    return `<div class="param-row-key"${last}>${escHtml(k)}</div><div class="param-row-val"${last}>${escHtml(v)}</div>`;
+  }).join('');
+
+  panel.classList.remove('hidden');
+  window._builtUrl = finalUrl;
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function copyUrl() {
+  if (!window._builtUrl) return;
+  navigator.clipboard.writeText(window._builtUrl).then(() => {
+    const lbl = document.getElementById('copy-label');
+    const btn = document.getElementById('copy-btn');
+    lbl.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { lbl.textContent = 'Copy URL'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function reset() {
+  ['base-url','utm_source','utm_campaign','utm_term','utm_content','utm_id'].forEach(id => {
+    const el = document.getElementById(id);
+    el.value = '';
+    el.classList.remove('err');
+  });
+  document.getElementById('utm_medium').value = '';
+  document.getElementById('output-panel').classList.add('hidden');
+  document.getElementById('validation-bar').classList.remove('show');
+  document.getElementById('source-hint').textContent = '';
+  document.getElementById('campaign-err').textContent = '';
+  document.getElementById('sfid-err').textContent = '';
+  window._builtUrl = null;
+}
+</script>
+</body>
+</html>
